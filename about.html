@@ -330,6 +330,18 @@
             height: 7px;
         }
 
+        /* Audiospatials + Visuospatials: their own little group under the other links. */
+        .links-label {
+            margin-top: 40px;
+            margin-bottom: 12px;
+            font-size: 12px;
+            opacity: 0.55;
+        }
+
+        .links-label + .links.small.spatials {
+            margin-top: 0;
+        }
+
         footer {
             padding: 24px 40px;
             font-size: 12px;
@@ -550,9 +562,14 @@
                 <ul class="links small">
                     <li><a href="mailto:hi@gregoregan.com">Email <span class="out" aria-hidden="true"></span></a></li>
                     <li><a href="https://www.instagram.com/gregor.egan" target="_blank" rel="noopener">Instagram <span class="out" aria-hidden="true"></span></a></li>
-                    <li><a href="https://audiospatials.com/gregor-egan" target="_blank" rel="noopener">Audiospatials <span class="out" aria-hidden="true"></span></a></li>
                     <li><a href="https://open.spotify.com/artist/6r2SStoFHVne6EukVUKl1s" target="_blank" rel="noopener">Spotify <span class="out" aria-hidden="true"></span></a></li>
                     <li><a href="https://soundcloud.com/gregoregan" target="_blank" rel="noopener">SoundCloud <span class="out" aria-hidden="true"></span></a></li>
+                </ul>
+
+                <p class="links-label" id="other-projects">Other projects I run</p>
+                <ul class="links small spatials" aria-labelledby="other-projects">
+                    <li><a href="https://audiospatials.com/gregor-egan" target="_blank" rel="noopener">Audiospatials <span class="out" aria-hidden="true"></span></a></li>
+                    <li><a href="https://visuospatials.com" target="_blank" rel="noopener">Visuospatials <span class="out" aria-hidden="true"></span></a></li>
                 </ul>
             </div>
             <div class="about-photos">
