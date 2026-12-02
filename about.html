@@ -249,6 +249,14 @@
             align-items: start;
         }
 
+        /* Side by side: nudged up and right of center (Gregor, 2026-12-02). */
+        @media (min-width: 1101px) {
+            .about-photos {
+                /* The rightward nudge grows from 0 at the breakpoint, so narrow windows don't push it off the edge. */
+                transform: translate(clamp(0px, calc((100vw - 1100px) / 4), 40px), -56px);
+            }
+        }
+
         .about-photos img {
             display: block;
             width: 100%;
