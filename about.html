@@ -220,7 +220,7 @@
         }
 
         .about .lead {
-            font-size: min(24px, calc(100cqw / 21));
+            font-size: min(24px, calc(100cqw / 25.5));
             line-height: 1.4;
             white-space: nowrap;
         }
@@ -434,14 +434,14 @@
 
             /* One line at any phone width; divisor measured for the current intro text. */
             .page-intro {
-                font-size: min(12px, calc((100vw - 40px) / 29));
+                font-size: min(12px, calc((100vw - 40px) / 32.5));
                 letter-spacing: 0.05em;
                 white-space: nowrap;
             }
 
             /* Phones: one line would drop the lead below the body text, so it breaks after "designer". */
             .about .lead {
-                font-size: min(22px, calc(100cqw / 14));
+                font-size: min(22px, calc(100cqw / 16.5));
                 white-space: normal;
             }
 
@@ -480,10 +480,11 @@
             }
         }
 
-        /* All lowercase, heavier and tightened (Gregor 2026-11-16; caps were tried the same day and felt like yelling). Weights: body 500, bold 800. */
+        /* All caps, kept from shouting by shorter capitals (cap-height 0.67, about 95% of full) and tight spacing (Gregor 2026-12-02, picked with a live tuner). Weights: body 500, bold 800. */
         *, *::before, *::after {
-            text-transform: lowercase !important;
-            letter-spacing: -0.04em !important;
+            text-transform: uppercase !important;
+            letter-spacing: -0.06em !important;
+            font-size-adjust: cap-height 0.67;
         }
     </style>
 </head>

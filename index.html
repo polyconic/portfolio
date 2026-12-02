@@ -190,6 +190,64 @@
             white-space: pre;
         }
 
+        /* Hover the name (mouse only): "gregor egan ///" condenses to "GE///". The dropped letters close up,
+           g and e crossfade into capitals scaled down to the lowercase height. Widths, scale and baseline come
+           from the script after the title. The name keeps its full width while hovered, so the hover box is
+           exactly the text and it can't flicker as it shrinks under the cursor. */
+        @media (hover: hover) and (pointer: fine) {
+            .site-name.ge-ready { pointer-events: auto; }
+            .site-name.ge-ready:hover { min-width: var(--full-w); }
+            .site-name.ge-ready .ge-drop,
+            .site-name.ge-ready .ge-l {
+                display: inline-block;
+                white-space: pre;
+                width: var(--w0);
+                transition: width 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+            }
+            .site-name.ge-ready .ge-drop {
+                transition: width 0.6s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.4s ease 0.15s, clip-path 0s 0.6s;
+            }
+            .site-name.ge-ready:hover .ge-drop {
+                width: 0;
+                opacity: 0;
+                clip-path: inset(-1em 0 -1em 0);
+                transition: width 0.6s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.25s ease, clip-path 0s;
+            }
+            .site-name.ge-ready .ge-l {
+                position: relative;
+                transition: width 0.6s cubic-bezier(0.65, 0, 0.35, 1), color 0.35s ease;
+            }
+            .site-name.ge-ready:hover .ge-l {
+                width: var(--w1);
+                color: transparent;
+            }
+            .site-name.ge-ready .ge-l::after {
+                content: attr(data-cap);
+                content: attr(data-cap) / "";
+                position: absolute;
+                left: 0;
+                top: 0;
+                color: #fff;
+                text-transform: none !important;
+                opacity: 0;
+                transform: scale(var(--s));
+                transform-origin: 0 var(--base);
+                transition: opacity 0.35s ease;
+            }
+            .site-name.ge-ready:hover .ge-l::after {
+                opacity: 1;
+                transition: opacity 0.35s ease 0.1s;
+            }
+            /* Already capitals (the name is in caps): nothing to swap, only the rest closes up. */
+            .site-name.ge-same:hover .ge-l { color: inherit; }
+            .site-name.ge-same .ge-l::after { display: none; }
+            .site-name .ge-probe {
+                position: absolute;
+                visibility: hidden;
+                text-transform: none !important;
+            }
+        }
+
         .arrive-text {
             position: absolute;
             width: 1px;
@@ -342,10 +400,11 @@
             .bio-link { transition: none; }
         }
 
-        /* All lowercase, heavier and tightened (Gregor 2026-11-16; caps were tried the same day and felt like yelling). Weights: body 500, bold 800. */
+        /* All caps, kept from shouting by shorter capitals (cap-height 0.67, about 95% of full) and tight spacing (Gregor 2026-12-02, picked with a live tuner). Weights: body 500, bold 800. */
         *, *::before, *::after {
-            text-transform: lowercase !important;
-            letter-spacing: -0.04em !important;
+            text-transform: uppercase !important;
+            letter-spacing: -0.06em !important;
+            font-size-adjust: cap-height 0.67;
         }
     </style>
 </head>
@@ -377,7 +436,7 @@
 
         <!-- BOTTOM -->
         <div class="bottom-row">
-            <h1 class="site-name" data-arrive>Gregor Egan <span class="slashes"> / / /</span></h1>
+            <h1 class="site-name" data-arrive><span class="ge-l" data-cap="G">G</span><span class="ge-drop">regor </span><span class="ge-l" data-cap="E">E</span><span class="ge-drop">gan</span> <span class="slashes"> / / /</span></h1>
             <script src="/arrive.js"></script>
             <script>
                 // Fit the slashes to the name: measure the tallest letter of the name as it's actually shown
@@ -407,10 +466,65 @@
                         probe.remove();
                         sl.style.transform = '';
                         h1.style.setProperty('--slash-scale', scale.toFixed(4));
-                        h1.style.setProperty('--slash-origin', (base - lift / 1000).toFixed(4) + 'em');
+                        // font-size-adjust (cap-height) scales the drawn glyphs; the canvas draws them unadjusted.
+                        var adj = /cap-height\s+([\d.]+)/.exec(cs.fontSizeAdjust || ''), k = adj ? +adj[1] / (ctx.measureText('H').actualBoundingBoxAscent / 1000) : 1;
+                        h1.style.setProperty('--slash-origin', (base - lift * k / 1000).toFixed(4) + 'em');
                     }
                     fit();
                     if (document.fonts) document.fonts.ready.then(fit);
+                })();
+
+                // Hover condense to "GE///": measure, in the resting state, each dropped run's width, each kept
+                // letter's width as shown, and the capital scaled so its top meets the tallest letter of the name as
+                // shown (in caps that's 1: the G and E stay as they are while the rest closes up).
+                (function () {
+                    if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+                    var h1 = document.querySelector('.site-name');
+                    function measure() {
+                        h1.classList.remove('ge-ready');
+                        var cs = getComputedStyle(h1), ctx = document.createElement('canvas').getContext('2d');
+                        ctx.font = cs.fontStyle + ' ' + cs.fontWeight + ' 1000px ' + cs.fontFamily;
+                        var tt = cs.textTransform, name = (h1.querySelector('.arrive-text') || h1).textContent.replace(/[\s/]+/g, ''), top = 0;
+                        name = tt === 'uppercase' ? name.toUpperCase() : tt === 'lowercase' ? name.toLowerCase() : name;
+                        for (var i = 0; i < name.length; i++) top = Math.max(top, ctx.measureText(name[i]).actualBoundingBoxAscent);
+                        if (!top) return;
+                        h1.style.setProperty('--full-w', h1.getBoundingClientRect().width + 'px');
+                        h1.querySelectorAll('.ge-drop').forEach(function (d) {
+                            d.style.display = 'inline-block';
+                            d.style.setProperty('--w0', d.getBoundingClientRect().width + 'px');
+                            d.style.display = '';
+                        });
+                        var same = true;
+                        h1.querySelectorAll('.ge-l').forEach(function (l) {
+                            var cap = l.getAttribute('data-cap');
+                            var s = top / ctx.measureText(cap).actualBoundingBoxAscent;
+                            l.style.display = 'inline-block';
+                            var r = l.getBoundingClientRect();
+                            var probe = document.createElement('i');
+                            probe.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
+                            l.appendChild(probe);
+                            var base = probe.getBoundingClientRect().top - r.top;
+                            probe.className = 'ge-probe';
+                            probe.style.cssText = 'font-style:normal';
+                            probe.textContent = cap;
+                            var cw = probe.getBoundingClientRect().width;
+                            probe.remove();
+                            l.style.display = '';
+                            l.style.setProperty('--w0', r.width + 'px');
+                            l.style.setProperty('--w1', (cw * s) + 'px');
+                            l.style.setProperty('--s', s.toFixed(4));
+                            var shown = l.textContent.trim();
+                            shown = tt === 'uppercase' ? shown.toUpperCase() : tt === 'lowercase' ? shown.toLowerCase() : shown;
+                            if (shown !== cap) same = false;
+                            l.style.setProperty('--base', base + 'px');
+                        });
+                        h1.classList.toggle('ge-same', same);
+                        h1.classList.add('ge-ready');
+                    }
+                    measure();
+                    if (document.fonts) document.fonts.ready.then(measure);
+                    var t;
+                    addEventListener('resize', function () { clearTimeout(t); t = setTimeout(measure, 150); });
                 })();
             </script>
             <div class="bio">

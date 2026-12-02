@@ -546,10 +546,11 @@
             }
         }
 
-        /* All lowercase, heavier and tightened (Gregor 2026-11-16; caps were tried the same day and felt like yelling). Weights: body 500, bold 800. */
+        /* All caps, kept from shouting by shorter capitals (cap-height 0.67, about 95% of full) and tight spacing (Gregor 2026-12-02, picked with a live tuner). Weights: body 500, bold 800. */
         *, *::before, *::after {
-            text-transform: lowercase !important;
-            letter-spacing: -0.04em !important;
+            text-transform: uppercase !important;
+            letter-spacing: -0.06em !important;
+            font-size-adjust: cap-height 0.67;
         }
     </style>
     <noscript><style>.grid img { opacity: 1; }</style></noscript>
